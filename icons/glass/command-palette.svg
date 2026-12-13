@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-labelledby="jigg-command-palette-glass-icon-title" fill="currentColor"><title id="jigg-command-palette-glass-icon-title">Command Palette — glass</title>
+<defs>
+<linearGradient id="jigg-command-palette-glass-icon-dark" x2="0" y2="1"><stop stop-color="#5b5b5e"/><stop offset="1" stop-color="#161617"/></linearGradient>
+<linearGradient id="jigg-command-palette-glass-icon-base" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="5.5" y2="22"><stop stop-color="#5b5b5e"/><stop offset="1" stop-color="#161617"/></linearGradient>
+<linearGradient id="jigg-command-palette-glass-icon-light" x2="0" y2="1"><stop stop-color="#e3e3e5" stop-opacity=".62"/><stop offset="1" stop-color="#bbbbc0" stop-opacity=".62"/></linearGradient>
+<linearGradient id="jigg-command-palette-glass-icon-bright" x2="0" y2="1"><stop stop-color="#efeff3" stop-opacity=".96"/><stop offset="1" stop-color="#dfdfe4" stop-opacity=".96"/></linearGradient>
+<linearGradient id="jigg-command-palette-glass-icon-rim" x2="0" y2=".62"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="jigg-command-palette-glass-icon-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<clipPath id="jigg-command-palette-glass-icon-clip"><path d="M5.745 2h12.75a3.625 3.625 0 0 1 0 7.25h-12.75a3.625 3.625 0 0 1 0 -7.25Z"/></clipPath></defs>
+<path fill="url(#jigg-command-palette-glass-icon-base)" fill-opacity="1" fill-rule="evenodd" d="M3.62 8.56A3.625 3.625 0 0 0 5.745 9.25H18.495A3.625 3.625 0 0 0 20.62 8.56V18.75a3.25 3.25 0 0 1 -3.25 3.25H6.87a3.25 3.25 0 0 1 -3.25 -3.25Z"/>
+<g clip-path="url(#jigg-command-palette-glass-icon-clip)"><rect x="3.62" y="9.25" width="17" height="12.75" rx="1" fill="url(#jigg-command-palette-glass-icon-dark)" filter="url(#jigg-command-palette-glass-icon-blur)"/></g>
+<path fill="url(#jigg-command-palette-glass-icon-light)" fill-opacity="1" fill-rule="evenodd" d="M5.745 2h12.75a3.625 3.625 0 0 1 0 7.25h-12.75a3.625 3.625 0 0 1 0 -7.25Z"/>
+<path fill="url(#jigg-command-palette-glass-icon-rim)" fill-opacity="1" fill-rule="evenodd" d="M5.745 2h12.75a3.625 3.625 0 0 1 0 7.25h-12.75a3.625 3.625 0 0 1 0 -7.25ZM5.745 2.75h12.75a2.875 2.875 0 0 1 0 5.75h-12.75a2.875 2.875 0 0 1 0 -5.75Z"/>
+<path fill="url(#jigg-command-palette-glass-icon-dark)" fill-opacity="1" fill-rule="evenodd" d="M8.6 6.43A2.05 2.05 0 1 0 7.54 7.49L7.84 7.79A.75 .75 0 0 0 8.9 6.73ZM6.17 5.62a.55 .55 0 1 0 1.1 0a.55 .55 0 1 0 -1.1 0Z"/>
+<path fill="url(#jigg-command-palette-glass-icon-dark)" fill-opacity="1" fill-rule="evenodd" d="M11.12 4.875h6.5a0.75 0.75 0 0 1 0 1.5h-6.5a0.75 0.75 0 0 1 0 -1.5Z"/>
+<path fill="url(#jigg-command-palette-glass-icon-bright)" fill-opacity="1" fill-rule="evenodd" d="M7.745 10.5h8.75a1.375 1.375 0 0 1 0 2.75h-8.75a1.375 1.375 0 0 1 0 -2.75Z"/>
+<path fill="url(#jigg-command-palette-glass-icon-bright)" fill-opacity="1" fill-rule="evenodd" d="M7.87 14.75h8.5a0.75 0.75 0 0 1 0 1.5h-8.5a0.75 0.75 0 0 1 0 -1.5Z"/>
+<path fill="url(#jigg-command-palette-glass-icon-bright)" fill-opacity="1" fill-rule="evenodd" d="M7.87 17.75h6.0a0.75 0.75 0 0 1 0 1.5h-6.0a0.75 0.75 0 0 1 0 -1.5Z"/>
+</svg>
