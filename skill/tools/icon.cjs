@@ -61,7 +61,7 @@ function compare(output, ...paths) {
       if (a!==b) diff++
     }
     const score = union ? 100*overlap/union : 0
-    const pass = score>=90 && union>0
+    const pass = score>=96 && union>0
     console.log(style, Math.floor(score*100)/100+'%', pass?'PASS':'FAIL', diff===0 && union?'exact RGB':'')
     if (!pass) process.exitCode=1
   })

@@ -27,7 +27,7 @@ description: Search, add, replace or rebuild Jiggicons in a project. Reuse avail
      comparison.png icons/glass/arrow-autofit-down.svg
    ```
 
-   - **Numeric check.** Append more SVG paths for the same icon to check multiple styles. The helper renders each on white at the card's native scale. It divides the sum of per-channel minimum darkness by the sum of maximum darkness (darkness = 255 minus channel value). Shared white space contributes nothing. Each style must independently score **90–100%**. A failed style returns a nonzero exit status. Only call a render pixel-identical if every RGB channel matches.
+   - **Numeric check.** Append more SVG paths for the same icon to check multiple styles. The helper renders each on white at the card's native scale. It divides the sum of per-channel minimum darkness by the sum of maximum darkness (darkness = 255 minus channel value). Shared white space contributes nothing. Each style must independently score **96–100%**. A failed style returns a nonzero exit status. Only call a render pixel-identical if every RGB channel matches.
    - **Visual check.** Open the generated comparison PNG. Each row follows argument order, reference left and SVG right. Compare edges, alignment, gaps, rounding, stroke, translucency and glass layers at native scale and enlarged. Reject visible defects even when the score passes. Correct failures and rerun both checks. For nonstandard uploads, measure the actual tile bounds and adapt the comparison to those bounds before scoring. Never silently use the standard crop on a different layout.
 7. Save each passing variant to icons/<style>/<name>.svg in the writable project or icon repository. Respect existing project conventions when importing or copying from the catalog. Update the requested usage and any necessary exports. Preserve sizing, accessibility, theming and interaction. Check the rendered UI and run relevant project tests. Report reused and created paths, individual scores, visual findings and any unverified work. Leave unrelated files untouched.
 8. For Hill-TreX/jiggicons, commit each new icon with its verified styles and push to the configured upstream before reporting completion. Check the remote commit and report its hash. Keep unrelated work out of the commit and never force-push. This preference applies only to this catalog.
@@ -123,7 +123,7 @@ Layered frosted glass. Built from three things, reusing the *same* shapes:
 - [ ] duotone fill-opacity 0.2 under a full outline
 - [ ] tonal: primary 100% / secondary 0.35
 - [ ] glass: gradients, masks, blur 1.6, unique ids
-- [ ] Rendered and visually matched against the reference with a score of at least 90% per generated style
+- [ ] Rendered and visually matched against the reference with a score of at least 96% per generated style
 
 ## 5. Licensing
 
