@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-labelledby="jigg-weather-sunny-glass-icon-title" fill="currentColor"><title id="jigg-weather-sunny-glass-icon-title">Weather Sunny — glass</title>
+<defs>
+<linearGradient id="jigg-weather-sunny-glass-icon-dark" x2="0" y2="1"><stop stop-color="#5b5b5e"/><stop offset="1" stop-color="#161617"/></linearGradient>
+<linearGradient id="jigg-weather-sunny-glass-icon-light" x2="0" y2="1"><stop stop-color="#e3e3e5"/><stop offset="1" stop-color="#bbbbc0"/></linearGradient>
+<linearGradient id="jigg-weather-sunny-glass-icon-rim" x2="0" y2=".62"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<filter id="jigg-weather-sunny-glass-icon-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<clipPath id="jigg-weather-sunny-glass-icon-clip"><circle cx="12.12" cy="12" r="5.5"/></clipPath></defs>
+<path fill="url(#jigg-weather-sunny-glass-icon-dark)" d="M19.87 11.25L21.37 11.25A.75 .75 0 0 1 21.37 12.75L19.87 12.75A.75 .75 0 0 1 19.87 11.25ZM18.13 16.95L19.19 18.01A.75 .75 0 0 1 18.13 19.07L17.07 18.01A.75 .75 0 0 1 18.13 16.95ZM12.87 19.75L12.87 21.25A.75 .75 0 0 1 11.37 21.25L11.37 19.75A.75 .75 0 0 1 12.87 19.75ZM7.17 18.01L6.11 19.07A.75 .75 0 0 1 5.05 18.01L6.11 16.95A.75 .75 0 0 1 7.17 18.01ZM4.37 12.75L2.87 12.75A.75 .75 0 0 1 2.87 11.25L4.37 11.25A.75 .75 0 0 1 4.37 12.75ZM6.11 7.05L5.05 5.99A.75 .75 0 0 1 6.11 4.93L7.17 5.99A.75 .75 0 0 1 6.11 7.05ZM11.37 4.25L11.37 2.75A.75 .75 0 0 1 12.87 2.75L12.87 4.25A.75 .75 0 0 1 11.37 4.25ZM17.07 5.99L18.13 4.93A.75 .75 0 0 1 19.19 5.99L18.13 7.05A.75 .75 0 0 1 17.07 5.99Z"/>
+<g clip-path="url(#jigg-weather-sunny-glass-icon-clip)"><circle cx="12.12" cy="12" r="3.95" fill="url(#jigg-weather-sunny-glass-icon-dark)" filter="url(#jigg-weather-sunny-glass-icon-blur)"/></g>
+<circle cx="12.12" cy="12" r="5.5" fill="url(#jigg-weather-sunny-glass-icon-light)" fill-opacity=".62"/>
+<circle cx="12.12" cy="12" r="5.125" fill="none" stroke="url(#jigg-weather-sunny-glass-icon-rim)" stroke-width=".75"/>
+</svg>
