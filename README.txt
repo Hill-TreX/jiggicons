@@ -6,3 +6,16 @@ Use with care. Side effects include hovering every icon twice and clicking just 
 The full set has 6,059 icons in all five styles, each with its own motion and sound,
 plus React, Vue, Flutter, SwiftUI and Compose components, a CLI and an MCP server:
 https://jiggicons.com
+
+Download preview cards
+----------------------
+With Python 3.9+ and curl installed, run from the repository root
+
+    python3 -m pip install Pillow
+    python3 scripts/download_previews.py
+
+The script discovers categories and saves 1200×630 PNGs under preview/<category>/.
+Rerun to skip valid files and retry missing or damaged previews. Failed downloads
+produce a nonzero exit status. To save one category in a different folder, run
+
+    python3 scripts/download_previews.py --category arrows-and-navigation --output ./cards
