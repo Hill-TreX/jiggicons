@@ -1,3 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-labelledby="jigg-timeline-glass-icon-title" fill="currentColor"><title id="jigg-timeline-glass-icon-title">Timeline — glass</title>
-<defs><linearGradient id="jigg-timeline-glass-icon-dark" x2="0" y2="1"><stop stop-color="#5b5b5e"/><stop offset="1" stop-color="#161617"/></linearGradient><linearGradient id="jigg-timeline-glass-icon-light" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".96"/><stop offset=".12" stop-color="#e5e5e8" stop-opacity=".62"/><stop offset="1" stop-color="#bbbbc0" stop-opacity=".62"/></linearGradient></defs><path fill="url(#jigg-timeline-glass-icon-dark)" fill-opacity="1" fill-rule="evenodd" d="M5.12 2h0.0a0.75 0.75 0 0 1 0.75 0.75v18.5a0.75 0.75 0 0 1 -0.75 0.75h-0.0a0.75 0.75 0 0 1 -0.75 -0.75v-18.5a0.75 0.75 0 0 1 0.75 -0.75Z"/><circle cx="5.12" cy="7" r="2.25" fill="url(#jigg-timeline-glass-icon-dark)" fill-opacity="1"/><path fill="url(#jigg-timeline-glass-icon-light)" fill-opacity="1" fill-rule="evenodd" d="M12.12 3.25h7.5a2.5 2.5 0 0 1 2.5 2.5v2.5a2.5 2.5 0 0 1 -2.5 2.5h-7.5a2.5 2.5 0 0 1 -2.5 -2.5v-2.5a2.5 2.5 0 0 1 2.5 -2.5Z"/><path fill="url(#jigg-timeline-glass-icon-dark)" fill-opacity="1" fill-rule="evenodd" d="M13.37 6.25h5.0a0.75 0.75 0 0 1 0.75 0.75v0.0a0.75 0.75 0 0 1 -0.75 0.75h-5.0a0.75 0.75 0 0 1 -0.75 -0.75v-0.0a0.75 0.75 0 0 1 0.75 -0.75Z"/><circle cx="5.12" cy="17" r="2.25" fill="url(#jigg-timeline-glass-icon-dark)" fill-opacity="1"/><path fill="url(#jigg-timeline-glass-icon-light)" fill-opacity="1" fill-rule="evenodd" d="M12.12 13.25h4.5a2.5 2.5 0 0 1 2.5 2.5v2.5a2.5 2.5 0 0 1 -2.5 2.5h-4.5a2.5 2.5 0 0 1 -2.5 -2.5v-2.5a2.5 2.5 0 0 1 2.5 -2.5Z"/><path fill="url(#jigg-timeline-glass-icon-dark)" fill-opacity="1" fill-rule="evenodd" d="M13.37 16.25h2.0a0.75 0.75 0 0 1 0.75 0.75v0.0a0.75 0.75 0 0 1 -0.75 0.75h-2.0a0.75 0.75 0 0 1 -0.75 -0.75v-0.0a0.75 0.75 0 0 1 0.75 -0.75Z"/>
+<defs>
+<linearGradient id="jigg-timeline-glass-icon-dark" x2="0" y2="1"><stop stop-color="#5b5b5e"/><stop offset="1" stop-color="#161617"/></linearGradient>
+<linearGradient id="jigg-timeline-glass-icon-light" x2="0" y2="1"><stop stop-color="#e3e3e5"/><stop offset="1" stop-color="#bbbbc0"/></linearGradient>
+<linearGradient id="jigg-timeline-glass-icon-rim" x2="0" y2=".62"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect x="4.37" y="2" width="1.5" height="20" rx=".75" fill="url(#jigg-timeline-glass-icon-dark)"/>
+<circle cx="5.12" cy="7" r="2.25" fill="url(#jigg-timeline-glass-icon-dark)"/>
+<rect x="9.62" y="3.25" width="12.5" height="7.5" rx="2.5" fill="url(#jigg-timeline-glass-icon-light)" opacity=".62"/>
+<rect x="10" y="3.62" width="11.75" height="6.75" rx="2.12" fill="none" stroke="url(#jigg-timeline-glass-icon-rim)" stroke-width=".75"/>
+<rect x="12.62" y="6.25" width="6.5" height="1.5" rx=".75" fill="url(#jigg-timeline-glass-icon-dark)"/>
+<circle cx="5.12" cy="17" r="2.25" fill="url(#jigg-timeline-glass-icon-dark)"/>
+<rect x="9.62" y="13.25" width="9.5" height="7.5" rx="2.5" fill="url(#jigg-timeline-glass-icon-light)" opacity=".62"/>
+<rect x="10" y="13.620000000000001" width="8.75" height="6.75" rx="2.12" fill="none" stroke="url(#jigg-timeline-glass-icon-rim)" stroke-width=".75"/>
+<rect x="12.62" y="16.25" width="3.5" height="1.5" rx=".75" fill="url(#jigg-timeline-glass-icon-dark)"/>
 </svg>
