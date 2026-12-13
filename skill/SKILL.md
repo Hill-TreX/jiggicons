@@ -1,39 +1,36 @@
 ---
 name: jiggicons-svg-builder
-description: Rebuild an icon from a PNG/screenshot as a pixel-faithful 24x24 SVG in the Jiggicons house styles (outline, solid, duotone, tonal, glass). Use whenever the user uploads an icon image and asks for it as SVG in one or more of these styles.
+description: Search, add, replace or rebuild Jiggicons in a project. Reuse available SVGs first, then inspect preview cards and reconstruct missing variants with the decoded styles. Verify each generated SVG visually and numerically.
 ---
 
 # Jiggicons SVG builder
 
-Goal: given a PNG of an icon (usually a card showing the 5 styles side by side),
-produce SVGs that match the picture **exactly** and follow the same construction
-rules as the reference icons in this repo.
+## Project workflow
 
-References (ground truth, read them before building):
-`outline/`, `solid/`, `duotone/`, `tonal/`, `glass/` — same filename = same icon
-in each style. Good multi-part examples: `people.svg`, `column-arrow-right.svg`,
-`heart.svg`, `settings.svg`.
+1. Inspect the target component, current icon import, package manifest and neighboring icons. Identify the meaning, state, direction, size and preferred style. Use the user's style or match the project. For a request to build one complete icon from a card, cover all five styles. For a specific style or project replacement, only create the variants needed. Work on one icon at a time.
+2. Search the project's existing icons, aliases, asset folders and dependencies first. Run the helper from the target project with KIT set to the absolute directory containing this skill's SKILL.md. Repeat for each relevant style.
 
-## 0. Environment note (Instabox VM / REA)
+   ```sh
+   node "$KIT/tools/icon.cjs" find arrowAutofitDown glass
+   ```
 
-REA (`rea-agents` 7.1.0) is installed on the `Instabox` VM (`ssh Instabox`,
-binary `/data/home/.local/bin/rea`, source `/data/home/rea`). It needs Node 24:
+   The helper checks icons/<style>/ in the project, catalog and installed jiggicons package. It accepts component names and kebab-case. Try related terms such as trash/delete, profile/person and close/dismiss. Inspect candidates for the intended meaning. Reuse a matching SVG unchanged. Stop searching for that variant. Never overwrite a different icon with a similar name.
+3. For misses, inspect the npm package's documented exports and assets. Set JIGGICONS_PACKAGE to an absolute package directory for a custom install. Use an existing component if it supplies the requested style and behavior. The helper lists matching package JS files and searches preview/ folders including category subdirectories. The published jiggicons 0.1.3 package has JS icons but no PNGs. Use the checkout's preview/<category>/<name>.png when needed. Keep this skill alongside the catalog or point JIGGICONS_PACKAGE at its root. Avoid writing into node_modules.
+4. **Open and view the selected PNG** before drawing. Confirm its title, silhouette, category and style labels. The standard card reads Outline, Solid, Duotone, Tonal, Glass from left to right. Inspect all five for geometry and layer clues. If the correct reference is missing, request it or report the missing variant. Never pass a different icon off as a match.
+5. Read [decoded-styles.md](references/decoded-styles.md) before drawing. Its measured constants take priority over the recipes below. Inspect comparable SVGs such as people, heart, settings and column-arrow-right under icons/<style>/. Follow sections 1–3 for missing variants only. Stage each candidate under a temporary <style>/<name>.svg path. Use editable vector geometry without embedded raster images.
+6. **Verify twice before installing or moving on.** For standard 1200×630 cards, install the private helper dependencies once with Node 18+ and npm. Use the actual candidate paths and a fresh temporary comparison filename.
 
-```bash
-ssh Instabox 'source ~/.nvm/nvm.sh && nvm use 24 && export PATH=/data/home/.local/bin:$PATH && rea --help'
-```
+   ```sh
+   npm ci --prefix "$KIT/tools"
+   node "$KIT/tools/icon.cjs" compare \
+     "$KIT/../preview/arrows-and-navigation/arrow-autofit-down.png" \
+     comparison.png icons/glass/arrow-autofit-down.svg
+   ```
 
-The reference icons are plain SVG, so no reverse engineering is needed to read
-their design; the rules below were extracted by reading them. Use REA only where
-it helps verification, e.g. `rea capture-web-screenshot` / `rea compare-web-screenshots`
-to render and diff an SVG against the source PNG. Reference skills live in
-`/data/home/rea/.agents/skills/` (`reverse-engineer-anything`, ...).
-
-> **Read [references/decoded-styles.md](references/decoded-styles.md) first.** It holds
-> the measured constants decoded from all 101 icons × 5 styles (stroke 1.5, solid =
-> outline expanded 0.75, duotone 0.2, tonal 0.35, glass gradients/rim 62 %/blur 1.6,
-> the three glass compositions). The recipes below are the short version; if they
-> disagree, the decoded reference wins. Render checks: `skill/tools/render.sh <name>`.
+   - **Numeric check.** Append more SVG paths for the same icon to check multiple styles. The helper renders each on white at the card's native scale. It divides the sum of per-channel minimum darkness by the sum of maximum darkness (darkness = 255 minus channel value). Shared white space contributes nothing. Each style must independently score **90–100%**. A failed style returns a nonzero exit status. Only call a render pixel-identical if every RGB channel matches.
+   - **Visual check.** Open the generated comparison PNG. Each row follows argument order, reference left and SVG right. Compare edges, alignment, gaps, rounding, stroke, translucency and glass layers at native scale and enlarged. Reject visible defects even when the score passes. Correct failures and rerun both checks. For nonstandard uploads, measure the actual tile bounds and adapt the comparison to those bounds before scoring. Never silently use the standard crop on a different layout.
+7. Save each passing variant to icons/<style>/<name>.svg in the writable project or icon repository. Respect existing project conventions when importing or copying from the catalog. Update the requested usage and any necessary exports. Preserve sizing, accessibility, theming and interaction. Check the rendered UI and run relevant project tests. Report reused and created paths, individual scores, visual findings and any unverified work. Leave unrelated files untouched.
+8. For Hill-TreX/jiggicons, commit each new icon with its verified styles and push to the configured upstream before reporting completion. Check the remote commit and report its hash. Keep unrelated work out of the commit and never force-push. This preference applies only to this catalog.
 
 ## 1. Universal rules (every style)
 
@@ -99,7 +96,7 @@ Layered frosted glass. Built from three things, reusing the *same* shapes:
   dark gradient `#5b5b5e → #161617` with the symbol knocked out (evenodd).
 - All ids are prefixed `jigg-NAME-glass-icon-` (`g0…`, `r1`, `out0`, `in1`, `blur`) and
   must be unique per file.
-- Open `glass/people.svg` and `glass/heart.svg` and copy their structure.
+- Open `icons/glass/people.svg` and `icons/glass/heart.svg` and copy their structure.
 
 ## 3. Workflow for an uploaded PNG
 
@@ -110,13 +107,13 @@ Layered frosted glass. Built from three things, reusing the *same* shapes:
    bounding boxes, corner radii, gaps, stroke thickness (should come out ≈1.5),
    badge diameter, arrow geometry. Use crops/zoom of each tile if the image is small.
 3. **Build outline first** (centre-line paths, 1.5 stroke). Verify it overlays the PNG.
-4. **Derive** solid → duotone → tonal → glass from the same geometry using the recipes.
+4. **Derive** only the missing requested variants in order, solid → duotone → tonal → glass from the same geometry using the recipes.
 5. **Render and compare.** Rasterise each SVG at the PNG tile size
    (`rsvg-convert -w 192 -h 192 icon.svg -o out.png` or `cairosvg`), put it next to
    the source tile (or diff them), and iterate until silhouette, proportions, stroke
    weights and tones match. Never ship unverified.
 6. **Name** files `kebab-case.svg` (e.g. `column-arrow-right.svg`) and write one per
-   style into `outline/ solid/ duotone/ tonal/ glass/`.
+   style into `icons/<style>/`.
 
 ## 4. Checklist before answering
 
@@ -126,7 +123,7 @@ Layered frosted glass. Built from three things, reusing the *same* shapes:
 - [ ] duotone fill-opacity 0.2 under a full outline
 - [ ] tonal: primary 100% / secondary 0.35
 - [ ] glass: gradients, masks, blur 1.6, unique ids
-- [ ] Rendered and visually matched against the uploaded PNG, all styles
+- [ ] Rendered and visually matched against the reference with a score of at least 90% per generated style
 
 ## 5. Licensing
 

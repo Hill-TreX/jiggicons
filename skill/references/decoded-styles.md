@@ -2,7 +2,7 @@
 
 Decoded from all 101 icons × 5 styles in this repo (outline, solid, duotone, tonal,
 glass). Every number below was counted/measured, not guessed. "Reference" files are
-in `../../<style>/<name>.svg`.
+in `../../icons/<style>/<name>.svg`.
 
 ## 1. Canvas and geometry
 

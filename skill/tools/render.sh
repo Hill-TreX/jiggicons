@@ -7,7 +7,7 @@ px="${2:-192}"
 out="${TMPDIR:-/tmp}/jiggicons-render/$name"
 mkdir -p "$out"
 for style in outline solid duotone tonal glass; do
-  f="$style/$name.svg"
+  f="icons/$style/$name.svg"
   [ -f "$f" ] || { echo "missing $f" >&2; continue; }
   rsvg-convert -w "$px" -h "$px" -b white "$f" -o "$out/$style.png"
   echo "$out/$style.png"
