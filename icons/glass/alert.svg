@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img">
+  <title>Alert (glass)</title>
+  <defs>
+    <linearGradient id="alert-dark" x2="0" y2="1">
+      <stop stop-color="#5b5b5e"/>
+      <stop offset="1" stop-color="#161617"/>
+    </linearGradient>
+    <linearGradient id="alert-base" href="#alert-dark" x2="0" y1="-1" y2="1"/>
+    <linearGradient id="alert-frost" x2="0" y2="1">
+      <stop stop-color="#e3e3e5"/>
+      <stop offset="1" stop-color="#bbbbc0"/>
+    </linearGradient>
+    <linearGradient id="alert-rim" x2="0" y2=".55">
+      <stop stop-color="white" stop-opacity=".86"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="alert-shadow" gradientUnits="userSpaceOnUse" cx="12" cy="18.26" r="6.65">
+      <stop stop-color="#191920" stop-opacity=".395"/>
+      <stop offset=".35" stop-color="#191920" stop-opacity=".29"/>
+      <stop offset=".7" stop-color="#191920" stop-opacity=".065"/>
+      <stop offset="1" stop-color="#191920" stop-opacity="0"/>
+    </radialGradient>
+    <path id="alert-body" d="M5.5 10a6.5 6.5 0 0 1 13 0V12q0 .8.62 1.34l1.6 1.4C22.14 16 21.29 18.26 19.4 18.26H4.6C2.71 18.26 1.86 16 3.28 14.74l1.6-1.4Q5.5 12.8 5.5 12Z"/>
+    <clipPath id="alert-clip"><use href="#alert-body"/></clipPath>
+  </defs>
+  <g transform="translate(.116 0)">
+    <path d="M8.25 18.23a3.75 3.75 0 0 0 7.5 0Z" fill="url(#alert-base)"/>
+    <use href="#alert-body" fill="url(#alert-frost)" opacity=".62"/>
+    <use href="#alert-body" fill="url(#alert-shadow)"/>
+    <use href="#alert-body" fill="none" stroke="url(#alert-rim)" stroke-width="1.8" clip-path="url(#alert-clip)"/>
+    <rect x="11.25" y="2" width="1.5" height="3" rx=".75" fill="url(#alert-dark)"/>
+  </g>
+</svg>
