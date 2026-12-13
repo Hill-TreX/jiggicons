@@ -1,9 +1,18 @@
 ---
 name: jiggicons-svg-builder
-description: Show labeled preview grids by icon family and style. Search, add, replace or rebuild Jiggicons in a project. Reuse available SVGs first, then inspect preview cards and reconstruct missing variants with the decoded styles. Verify each generated SVG visually and numerically.
+description: Recommend dashboard icons by purpose, browse numbered previews, and resolve follow-up selections. Search, add, replace or rebuild Jiggicons in a project. Reuse available SVGs first, then inspect preview cards and reconstruct missing variants with the decoded styles. Verify each generated SVG visually and numerically.
 ---
 
 # Jiggicons SVG builder
+
+## Start with the user’s intent
+
+Carry forward the last feature, selection and style. Use Glass for a first browse unless the user or target project specifies another style. Correct obvious typos and extract the feature name from prose before calling the CLI.
+
+- **“Which icon for …?”, “show me”, “what about …?”** Browse first. Explain the best fit in one sentence based on the action. If asked to just show icons, skip the explanation. For “all”, deliver every matching page. Describe a curated feature shortlist as suggestions. Distinguish a dedicated match from alternatives. Exclude opposite actions such as Sign In for logout.
+- **“Do I have it?” or “which category?”** Use an exact lookup with `=slug`. Report the preview category and available SVG styles separately. Check the installed package too before declaring an asset unavailable. A PNG alone is a reference.
+- **“This one”, “use #3”, “build these”** Resolve numbers against the last grid’s JSON index, including page two and later. Preserve every selection in order. Confirm the exact slug with `=slug` before drawing. For a standalone catalog build, complete all five styles unless the user restricts the build. A previously browsed style alone does not restrict a standalone build. For a project replacement, install only the needed styles and preserve labels, states, sizing and accessibility. Ask only if the target remains ambiguous.
+- **“Make it closer”** Measure the baseline with compare. Refine the geometry and glass layers, then report before and after on the same card. Keep the better visually verified result. Never change the metric to improve a rating.
 
 ## Preview grids
 
@@ -11,12 +20,23 @@ When asked to show or browse icons visually, use the catalog cards and display t
 
 ```sh
 npm ci --prefix "$KIT/tools"
+# Preferred for feature names and related alternatives
+node "$KIT/tools/icon.cjs" browse "drip sequence"
+node "$KIT/tools/icon.cjs" browse "logout,profile" glass
+node "$KIT/tools/icon.cjs" browse "=mention-brackets" glass
+# Literal family grids
 OUT=$(mktemp -d)
 node "$KIT/tools/icon.cjs" grid home glass "$OUT/home.png"
 node "$KIT/tools/icon.cjs" grid '=dashboard,=grid,=apps,=board,home' glass "$OUT/overview.png"
 ```
 
-Use comma-separated family prefixes in display order. A family includes its base name and hyphenated variants. Prefix a name with = for an exact match. Translate concepts into catalog names using find or the preview filenames. For follow-ups like “show their Glass versions”, keep the previous selection and order. Choose outline, solid, duotone, tonal or glass. If unspecified use the current style or default to outline. For all styles run once per style with separate filenames.
+Use **browse** for discovery. It checks SVGs across all five styles, includes cards even for existing SVGs, and expands common feature names via [concepts.json](tools/concepts.json). Keys are normalized feature names. Values are space-separated catalog families or exact names prefixed with =. Extend this dictionary with verified names. For unfamiliar tasks, infer related words from the actual workflow and browse multiple comma-separated terms. One missing term does not discard other matches. Use **grid** for strict literal families. For a broad family like person use `browse person` instead of the profile shortlist.
+
+Browse prints the temporary PNG and JSON paths. To choose a destination, pass the style and a fresh output.png in an existing directory. Keep the JSON local because it contains absolute paths. Its results map each number to a slug, preview file and SVG paths by style. Entries without cards have no number. If needed, render their SVGs separately and label the source.
+
+**Deliver the image in the final reply.** Open each PNG and inspect it first. Attach or embed it and include a clickable file link using the host’s supported format. A tool view alone is invisible in some clients. If the user cannot see it, provide a durable workspace copy or attachment and a working alternative such as a verified repository card link. Never link a temporary path from a different session. Do not commit grids or local indexes.
+
+Use comma-separated family prefixes in display order. A family includes its base name and hyphenated variants. Prefix a name with = for an exact match. Translate concepts into catalog names using find or the preview filenames. For follow-ups like “show their Glass versions”, keep the previous selection and order. Choose outline, solid, duotone, tonal or glass. If unspecified use the current style or default to Glass. For all styles run once per style with separate filenames.
 
 Use fresh PNG paths. Each page holds up to 36 icons and additional pages use -2.png, -3.png and so on. Open and check every reported page for correct labels and crops before showing it. Identify the style in the response.
 
@@ -45,7 +65,8 @@ Use fresh PNG paths. Each page holds up to 36 icons and additional pages use -2.
    - **Numeric check.** Append more SVG paths for the same icon to check multiple styles. The helper renders each on white at the card's native scale. It divides the sum of per-channel minimum darkness by the sum of maximum darkness (darkness = 255 minus channel value). Shared white space contributes nothing. Each style must independently score **96–100%**. A failed style returns a nonzero exit status. Only call a render pixel-identical if every RGB channel matches.
    - **Visual check.** Open the generated comparison PNG. Each row follows argument order, reference left and SVG right. Compare edges, alignment, gaps, rounding, stroke, translucency and glass layers at native scale and enlarged. Reject visible defects even when the score passes. Correct failures and rerun both checks. For nonstandard uploads, measure the actual tile bounds and adapt the comparison to those bounds before scoring. Never silently use the standard crop on a different layout.
 7. Save each passing variant to icons/<style>/<name>.svg in the writable project or icon repository. Respect existing project conventions when importing or copying from the catalog. Update the requested usage and any necessary exports. Preserve sizing, accessibility, theming and interaction. Check the rendered UI and run relevant project tests. Report reused and created paths, individual scores, visual findings and any unverified work. Leave unrelated files untouched.
-8. For Hill-TreX/jiggicons, commit each new icon with its verified styles and push to the configured upstream before reporting completion. Check the remote commit and report its hash. Keep unrelated work out of the commit and never force-push. This preference applies only to this catalog.
+8. For each build, deliver a comparison image identifying the reference on the left and SVG on the right, row order, actual scores per style, and direct links to the requested assets. Aim for 98–100% when possible, especially for Glass. The minimum remains 96% per style. Inspect the rim, blurred overlap, cutouts and gradient bounds before accepting. Recheck after the last edit.
+9. When publishing is authorized for Hill-TreX/jiggicons, commit each new icon with its verified styles and push to the configured upstream before reporting completion. Check the remote commit and report its hash. Keep unrelated work out of the commit and never force-push. Respect the requested branch. Outside that authorization, keep changes local unless the user requests publication. Never publish someone else’s project based on a catalog preference.
 
 ## 1. Universal rules (every style)
 

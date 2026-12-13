@@ -36,18 +36,84 @@ function previewFiles() {
   })
 }
 
-function grid(style, output) {
-  const { PNG } = require('pngjs')
-  const { Resvg } = require('@resvg/resvg-js')
-  if (!styles.includes(style) || !output?.endsWith('.png'))
-    throw Error('Use grid <terms> <'+styles.join('|')+'> <output.png>')
+function inventory() {
+  const index = new Map()
+  for (const style of styles) {
+    for (const dir of roots) {
+      for (const file of files(path.join(dir,'icons',style),'.svg')) {
+        const key = normalize(name(file))
+        if (!index.has(key)) index.set(key,{})
+        index.get(key)[style] ??= file
+      }
+    }
+  }
+  return index
+}
+
+function browse(style='glass', output) {
+  const concepts = require('./concepts.json')
+  const assets = inventory()
   const cards = new Map()
   for (const file of previewFiles()) {
     const key = normalize(name(file))
     if (!cards.has(key)) cards.set(key,file)
   }
+  const keys = unique([...cards.keys(), ...assets.keys()])
   const selected = new Set()
   for (const term of query.split(',')) {
+    const exact = term.trim().startsWith('=')
+    const key = normalize(term.trim().replace(/^=/,'')).replace(/^-+|-+$/g,'')
+    if (!key) continue
+    const related = !exact && Object.hasOwn(concepts,key) ? concepts[key].split(' ') : []
+    const patterns = exact ? ['='+key] : related.length ? ['='+key,...related] : [key]
+    const hits = new Set()
+    for (const pattern of patterns) {
+      const base = pattern.replace(/^=/,'')
+      keys.filter(k=>k===base || (!pattern.startsWith('=') && k.startsWith(base+'-')))
+        .sort((a,b)=>a.localeCompare(b,'en',{numeric:true})).forEach(k=>hits.add(k))
+    }
+    if (!hits.size && !exact) {
+      const words = key.split('-')
+      for (const k of keys) if (words.every(w=>k.split('-').includes(w))) hits.add(k)
+    }
+    if (!hits.size) console.warn('No catalog match for '+term)
+    for (const k of hits) selected.add(k)
+  }
+  if (!selected.size) throw Error('Try a related action or a shorter family name')
+  const previews = []
+  const results = [...selected].map(key=>{
+    const svg = assets.get(key) || {}
+    const card = cards.get(key)
+    if (card) previews.push(key)
+    const number = card ? previews.length : null
+    console.log(number || '-', key, card ? path.basename(path.dirname(card)) : 'no card',
+      Object.keys(svg).join(',') || 'preview only')
+    return {number,key,card,svg,missing:styles.filter(s=>!svg[s])}
+  })
+  if (!output) {
+    const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'jiggicons-'))
+    output = path.join(dir,'preview.png')
+  }
+  if (!styles.includes(style) || !output.endsWith('.png')) throw Error('Use browse <terms> [style] [output.png]')
+  const pages = previews.length ? grid(style,output,previews,cards) : []
+  const manifest = output.slice(0,-4)+'.json'
+  fs.writeFileSync(manifest,JSON.stringify({query,style,pages,results},null,2),{flag:'wx'})
+  console.log(results.length+' matches, '+previews.length+' previews. Local index: '+manifest)
+}
+
+function grid(style, output, selection, catalog) {
+  const { PNG } = require('pngjs')
+  const { Resvg } = require('@resvg/resvg-js')
+  if (!styles.includes(style) || !output?.endsWith('.png'))
+    throw Error('Use grid <terms> <'+styles.join('|')+'> <output.png>')
+  const pages = []
+  const cards = catalog || new Map()
+  if (!catalog) for (const file of previewFiles()) {
+    const key = normalize(name(file))
+    if (!cards.has(key)) cards.set(key,file)
+  }
+  const selected = new Set(selection)
+  if (!selection) for (const term of query.split(',')) {
     const key = normalize(term.trim().replace(/^=/,''))
     if (!/[a-z0-9]/.test(key)) throw Error('Specify a preview name')
     const hits = [...cards.keys()].filter(k => k===key || (!term.trim().startsWith('=') && k.startsWith(key+'-')))
@@ -61,7 +127,7 @@ function grid(style, output) {
     const cols = Math.min(page.length,6)
     const width = cols*180, height = Math.ceil(page.length/cols)*140
     const labels = page.map((key,i)=>{
-      const title = key[0].toUpperCase()+key.slice(1).replaceAll('-',' ')
+      const title = (selection ? (start+i+1)+'. ' : '') + key[0].toUpperCase()+key.slice(1).replaceAll('-',' ')
       const size = Math.min(14,270/title.length)
       return '<text x="'+(90+180*(i%cols))+'" y="'+(124+140*Math.floor(i/cols))+'" font-size="'+size+'">'+title+'</text>'
     })
@@ -74,8 +140,10 @@ function grid(style, output) {
       PNG.bitblt(card,sheet,116+216*styles.indexOf(style),376,104,103,38+180*(i%cols),140*Math.floor(i/cols))
     })
     fs.writeFileSync(dest,PNG.sync.write(sheet),{flag:'wx'})
+    pages.push(path.resolve(dest))
     console.log(dest,page.length,style)
   }
+  return pages
 }
 
 function compare(output, ...paths) {
@@ -113,8 +181,16 @@ function compare(output, ...paths) {
   })
   fs.writeFileSync(output,PNG.sync.write(sheet))
 }
-if (!query) throw Error('Specify a search term or card')
-if (action==='find') search(args[0])
-else if (action==='compare') compare(...args)
-else if (action==='grid') grid(...args)
-else throw Error('Use find, grid or compare')
+try {
+  if (!query || action==='--help') {
+    console.log('browse "terms" [style] [output.png] | find "term" [style] | grid "terms" style output.png | compare card.png output.png <style/name.svg>...')
+    if (action && action!=='--help') process.exitCode=1
+  } else if (action==='browse') browse(...args)
+  else if (action==='find') search(args[0] || 'glass')
+  else if (action==='compare') compare(...args)
+  else if (action==='grid') grid(args[0],args[1])
+  else throw Error('Use browse, find, grid or compare')
+} catch (error) {
+  console.error(error.message)
+  process.exitCode=1
+}

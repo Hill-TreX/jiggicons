@@ -4,6 +4,25 @@
 
 We recommend **GPT-6.3 Astra Light** when using the [Jiggicons SVG Builder skill](skill/SKILL.md) to recreate icons from previews. We used it to build most of the icons added to this repository. For consistent results, compare each SVG with its original preview and aim for a 96–100% match.
 
+## Find an icon by what it does
+
+From the repository root with Node 18 or newer and a system font installed, run
+
+```sh
+npm ci --prefix skill/tools
+node skill/tools/icon.cjs browse "inline mode answers"
+node skill/tools/icon.cjs browse "bell,logout" glass
+node skill/tools/icon.cjs browse "=mention-brackets" glass
+```
+
+Open the printed PNG paths to see numbered Glass previews. The local JSON index records each selection’s name, category path and available SVGs. Use a leading `=` for an exact name. See the [skill](skill/SKILL.md) for verification and project integration.
+
+Example prompt for an agent
+
+> Use the Jiggicons SVG Builder skill. Show me Glass icons for Drip Sequence. Recommend one and include the numbered grid in your reply. Wait for my selection.
+
+Then say “Build #2 in all five styles” or “Use #2 in my sidebar in Glass.”
+
 ## Included icons
 
 Jiggicons bonus: 20 everyday icons, free to use in personal and commercial projects.
