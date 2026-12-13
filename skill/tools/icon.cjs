@@ -23,13 +23,59 @@ function search(style) {
   if (svg.some(f => normalize(name(f))===key)) return
   const js = matches(packages.flatMap(r => files(path.join(r,'icons'),'.js')))
   if (js.length) console.log('Package components\n'+js.slice(0,20).join('\n'))
-  const previews = matches(unique([...packages,project,root]).flatMap(r => {
+  const previews = matches(previewFiles())
+  if (previews.length) console.log('Preview candidates\n'+previews.slice(0,20).join('\n'))
+  else console.log('No preview found. Try a related term.')
+}
+
+function previewFiles() {
+  return unique([...packages,project,root]).flatMap(r => {
     const dir = path.join(r,'preview')
     return [...files(dir,'.png'), ...list(dir).flatMap(c => fs.statSync(path.join(dir,c)).isDirectory()
       ? files(path.join(dir,c),'.png') : [])]
-  }))
-  if (previews.length) console.log('Preview candidates\n'+previews.slice(0,20).join('\n'))
-  else console.log('No preview found. Try a related term.')
+  })
+}
+
+function grid(style, output) {
+  const { PNG } = require('pngjs')
+  const { Resvg } = require('@resvg/resvg-js')
+  if (!styles.includes(style) || !output?.endsWith('.png'))
+    throw Error('Use grid <terms> <'+styles.join('|')+'> <output.png>')
+  const cards = new Map()
+  for (const file of previewFiles()) {
+    const key = normalize(name(file))
+    if (!cards.has(key)) cards.set(key,file)
+  }
+  const selected = new Set()
+  for (const term of query.split(',')) {
+    const key = normalize(term.trim().replace(/^=/,''))
+    if (!/[a-z0-9]/.test(key)) throw Error('Specify a preview name')
+    const hits = [...cards.keys()].filter(k => k===key || (!term.trim().startsWith('=') && k.startsWith(key+'-')))
+    if (!hits.length) throw Error('No preview found for '+term)
+    hits.sort((a,b)=>a.localeCompare(b,'en',{numeric:true})).forEach(k=>selected.add(k))
+  }
+  const keys = [...selected]
+  for (let start=0; start<keys.length; start+=36) {
+    const page = keys.slice(start,start+36)
+    const dest = start ? output.slice(0,-4)+'-'+(start/36+1)+'.png' : output
+    const cols = Math.min(page.length,6)
+    const width = cols*180, height = Math.ceil(page.length/cols)*140
+    const labels = page.map((key,i)=>{
+      const title = key[0].toUpperCase()+key.slice(1).replaceAll('-',' ')
+      const size = Math.min(14,270/title.length)
+      return '<text x="'+(90+180*(i%cols))+'" y="'+(124+140*Math.floor(i/cols))+'" font-size="'+size+'">'+title+'</text>'
+    })
+    const markup = '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"><g font-family="sans-serif" text-anchor="middle" fill="#202438">'+labels.join('')+'</g></svg>'
+    const sheet = PNG.sync.read(new Resvg(markup,{background:'white'}).render().asPng())
+    if (!sheet.data.some(v=>v!==255)) throw Error('Install a system font for grid labels')
+    page.forEach((key,i)=>{
+      const card = PNG.sync.read(fs.readFileSync(cards.get(key)))
+      if (card.width!==1200 || card.height!==630) throw Error('Unexpected card size for '+key)
+      PNG.bitblt(card,sheet,116+216*styles.indexOf(style),376,104,103,38+180*(i%cols),140*Math.floor(i/cols))
+    })
+    fs.writeFileSync(dest,PNG.sync.write(sheet),{flag:'wx'})
+    console.log(dest,page.length,style)
+  }
 }
 
 function compare(output, ...paths) {
@@ -70,4 +116,5 @@ function compare(output, ...paths) {
 if (!query) throw Error('Specify a search term or card')
 if (action==='find') search(args[0])
 else if (action==='compare') compare(...args)
-else throw Error('Use find or compare')
+else if (action==='grid') grid(...args)
+else throw Error('Use find, grid or compare')

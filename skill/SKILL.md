@@ -1,9 +1,24 @@
 ---
 name: jiggicons-svg-builder
-description: Search, add, replace or rebuild Jiggicons in a project. Reuse available SVGs first, then inspect preview cards and reconstruct missing variants with the decoded styles. Verify each generated SVG visually and numerically.
+description: Show labeled preview grids by icon family and style. Search, add, replace or rebuild Jiggicons in a project. Reuse available SVGs first, then inspect preview cards and reconstruct missing variants with the decoded styles. Verify each generated SVG visually and numerically.
 ---
 
 # Jiggicons SVG builder
+
+## Preview grids
+
+When asked to show or browse icons visually, use the catalog cards and display the resulting PNGs inline. For preview-only requests stop here without building SVGs or changing the project. Set KIT to the absolute directory containing this file. Use Node 18+, a system font and a local preview/ catalog beside skill/ or under JIGGICONS_PACKAGE. Install helper dependencies once if missing.
+
+```sh
+npm ci --prefix "$KIT/tools"
+OUT=$(mktemp -d)
+node "$KIT/tools/icon.cjs" grid home glass "$OUT/home.png"
+node "$KIT/tools/icon.cjs" grid '=dashboard,=grid,=apps,=board,home' glass "$OUT/overview.png"
+```
+
+Use comma-separated family prefixes in display order. A family includes its base name and hyphenated variants. Prefix a name with = for an exact match. Translate concepts into catalog names using find or the preview filenames. For follow-ups like “show their Glass versions”, keep the previous selection and order. Choose outline, solid, duotone, tonal or glass. If unspecified use the current style or default to outline. For all styles run once per style with separate filenames.
+
+Use fresh PNG paths. Each page holds up to 36 icons and additional pages use -2.png, -3.png and so on. Open and check every reported page for correct labels and crops before showing it. Identify the style in the response.
 
 ## Project workflow
 
