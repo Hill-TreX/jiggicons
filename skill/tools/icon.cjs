@@ -65,7 +65,7 @@ function browse(style='glass', output) {
     const key = normalize(term.trim().replace(/^=/,'')).replace(/^-+|-+$/g,'')
     if (!key) continue
     const related = !exact && Object.hasOwn(concepts,key) ? concepts[key].split(' ') : []
-    const patterns = exact ? ['='+key] : related.length ? ['='+key,...related] : [key]
+    const patterns = exact ? ['='+key] : related.length ? related.map(term=>term.startsWith('=')?term:'='+term) : [key]
     const hits = new Set()
     for (const pattern of patterns) {
       const base = pattern.replace(/^=/,'')
@@ -108,7 +108,7 @@ function grid(style, output, selection, catalog) {
     throw Error('Use grid <terms> <'+styles.join('|')+'> <output.png>')
   const pages = []
   const cards = catalog || new Map()
-  if (!catalog) for (const file of previewFiles()) {
+  if (!catalog || !selection) for (const file of previewFiles()) {
     const key = normalize(name(file))
     if (!cards.has(key)) cards.set(key,file)
   }

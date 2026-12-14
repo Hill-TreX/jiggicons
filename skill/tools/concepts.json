@@ -7,7 +7,7 @@
   "contacts": "people contact-card",
   "overview": "=dashboard =home =grid =apps",
   "over-view": "=dashboard =home =grid =apps",
-  "start-menu": "=apps =dashboard =grid grid-dots grid-circles navigation apps launcher-settings context-menu dropdown-menu radial-menu",
+  "start-menu": "=apps =dashboard =grid =grid-dots =grid-circles navigation apps launcher-settings context-menu dropdown-menu radial-menu",
   "hamburger": "navigation",
   "mini-app": "=phone =phone-desktop =phone-multiple =apps",
   "mini-apps": "=phone =phone-desktop =phone-multiple =apps",
