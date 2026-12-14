@@ -23,6 +23,8 @@ Example prompt for an agent
 
 Then say “Build #2 in all five styles” or “Use #2 in my sidebar in Glass.”
 
+To compare an existing icon against its original preview, run `node skill/tools/icon.cjs verify mention-brackets`. Open the printed PNG for a labeled comparison of all five styles. Append `glass` to check only that style. Each requested SVG must exist and score at least 96%. Review the image as well.
+
 ## Included icons
 
 Jiggicons bonus: 20 everyday icons, free to use in personal and commercial projects.

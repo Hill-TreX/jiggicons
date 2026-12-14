@@ -57,11 +57,17 @@ Use fresh PNG paths. Each page holds up to 36 icons and additional pages use -2.
 
    ```sh
    npm ci --prefix "$KIT/tools"
+   # Labeled report for one exact name. Defaults to all five in the catalog.
+   node "$KIT/tools/icon.cjs" verify mention-brackets
+   # For staged files, specify the parent of the style directories explicitly.
+   node "$KIT/tools/icon.cjs" verify mention-brackets glass "$OUT/check.png" "$OUT/candidates"
+   # Explicit card and file paths are also supported.
    node "$KIT/tools/icon.cjs" compare \
      "$KIT/../preview/arrows-and-navigation/arrow-autofit-down.png" \
      comparison.png icons/glass/arrow-autofit-down.svg
    ```
 
+   - **Choose the right files.** Use verify with a fresh output path and the actual candidate directory when editing outside the catalog. It requires every requested style. For a partial build, verify each changed style separately. The labeled report is for visual review even when a score fails. Never substitute a passing catalog score for an unverified project copy.
    - **Numeric check.** Append more SVG paths for the same icon to check multiple styles. The helper renders each on white at the card's native scale. It divides the sum of per-channel minimum darkness by the sum of maximum darkness (darkness = 255 minus channel value). Shared white space contributes nothing. Each style must independently score **96–100%**. A failed style returns a nonzero exit status. Only call a render pixel-identical if every RGB channel matches.
    - **Visual check.** Open the generated comparison PNG. Each row follows argument order, reference left and SVG right. Compare edges, alignment, gaps, rounding, stroke, translucency and glass layers at native scale and enlarged. Reject visible defects even when the score passes. Correct failures and rerun both checks. For nonstandard uploads, measure the actual tile bounds and adapt the comparison to those bounds before scoring. Never silently use the standard crop on a different layout.
 7. Save each passing variant to icons/<style>/<name>.svg in the writable project or icon repository. Respect existing project conventions when importing or copying from the catalog. Update the requested usage and any necessary exports. Preserve sizing, accessibility, theming and interaction. Check the rendered UI and run relevant project tests. Report reused and created paths, individual scores, visual findings and any unverified work. Leave unrelated files untouched.

@@ -146,18 +146,34 @@ function grid(style, output, selection, catalog) {
   return pages
 }
 
-function compare(output, ...paths) {
+function verify(style='all', output, directory=path.join(root,'icons')) {
+  const slug = normalize(query)
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw Error('Specify an exact icon name')
+  if (style!=='all' && !styles.includes(style)) throw Error('Choose all or '+styles.join(', '))
+  const card = previewFiles().find(file=>name(file)===slug)
+  if (!card) throw Error('No exact preview for '+slug+'. Use browse to select a catalog name.')
+  const paths = (style==='all' ? styles : [style]).map(s=>path.resolve(directory,s,slug+'.svg'))
+  const missing = paths.filter(file=>!fs.existsSync(file))
+  if (missing.length) throw Error('Missing requested SVGs: '+missing.join(', '))
+  if (!output) output = path.join(fs.mkdtempSync(path.join(require('node:os').tmpdir(),'jiggicons-')),slug+'.png')
+  if (!output.endsWith('.png')) throw Error('Choose a PNG output path')
+  console.log('Reference',card)
+  compare(card,output,paths,true)
+}
+
+function compare(reference, output, paths, labeled=false) {
   const { Resvg } = require('@resvg/resvg-js')
   const { PNG } = require('pngjs')
   const read = f => PNG.sync.read(fs.readFileSync(f))
-  const card = read(query)
+  const card = read(reference)
+  const rows = []
   if (card.width!==1200 || card.height!==630 || !paths.length) throw Error('Expected a standard card and at least one SVG')
   const sheet = new PNG({width:220,height:111*paths.length})
   sheet.data.fill(245)
   paths.forEach((file,row) => {
     const style = path.basename(path.dirname(file))
     const index = styles.indexOf(style)
-    if (index<0 || name(file)!==name(query)) throw Error('Expected <style>/'+name(query)+'.svg')
+    if (index<0 || name(file)!==name(reference)) throw Error('Expected <style>/'+name(reference)+'.svg')
     const src = fs.readFileSync(file,'utf8')
     if (!/viewBox=["']0 0 24 24["']/.test(src) || /<(image|script|foreignObject)\b/i.test(src)) throw Error('Expected a static 24×24 vector')
     const svg = src.replace(/<svg\b[^>]*>/, tag => tag.replace(/\s(width|height)=["'][^"']*["']/g,'').replace(/(\/?>)$/, ' width="104" height="103"$1'))
@@ -177,19 +193,36 @@ function compare(output, ...paths) {
     const score = union ? 100*overlap/union : 0
     const pass = score>=96 && union>0
     console.log(style, Math.floor(score*100)/100+'%', pass?'PASS':'FAIL', diff===0 && union?'exact RGB':'')
+    rows.push({style,score:(Math.floor(score*100)/100).toFixed(2),pass})
     if (!pass) process.exitCode=1
   })
-  fs.writeFileSync(output,PNG.sync.write(sheet))
+  if (!labeled) return fs.writeFileSync(output,PNG.sync.write(sheet))
+  // Add labels after scoring so text never affects the pixel comparison.
+  const height = sheet.height+64
+  const labels = rows.map(({style,score,pass},i)=>
+    `<text x="14" y="${112+111*i}">${style}</text>
+     <text x="14" y="${134+111*i}" fill="${pass?'#03654a':'#a12c24'}">${score}%</text>`).join('')
+  const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="${height}">
+    <g font-family="sans-serif" font-size="14" fill="#202438">
+    <text x="14" y="23" font-weight="bold">${name(reference)}</text>
+    <text x="14" y="51">Style</text><text x="139" y="51">Original</text>
+    <text x="263" y="51">SVG</text>${labels}</g></svg>`
+  const report = PNG.sync.read(new Resvg(markup,{background:'white'}).render().asPng())
+  if (!report.data.some(v=>v!==255)) throw Error('Install a system font for comparison labels')
+  PNG.bitblt(sheet,report,0,0,sheet.width,sheet.height,110,60)
+  fs.writeFileSync(output,PNG.sync.write(report),{flag:'wx'})
+  console.log(path.resolve(output))
 }
 try {
   if (!query || action==='--help') {
-    console.log('browse "terms" [style] [output.png] | find "term" [style] | grid "terms" style output.png | compare card.png output.png <style/name.svg>...')
+    console.log('browse "terms" [style] [output.png] | find "term" [style] | grid "terms" style output.png | verify slug [all|style] [output.png] [icons-dir] | compare card.png output.png <style/name.svg>...')
     if (action && action!=='--help') process.exitCode=1
   } else if (action==='browse') browse(...args)
   else if (action==='find') search(args[0] || 'glass')
-  else if (action==='compare') compare(...args)
+  else if (action==='verify') verify(...args)
+  else if (action==='compare') compare(query,args[0],args.slice(1))
   else if (action==='grid') grid(args[0],args[1])
-  else throw Error('Use browse, find, grid or compare')
+  else throw Error('Use browse, find, grid, verify or compare')
 } catch (error) {
   console.error(error.message)
   process.exitCode=1
