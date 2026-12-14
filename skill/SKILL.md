@@ -7,9 +7,16 @@ description: Recommend dashboard icons by purpose, browse numbered previews, and
 
 ## Start with the user’s intent
 
-Carry forward the last feature, selection and style. Use Glass for a first browse unless the user or target project specifies another style. Correct obvious typos and extract the feature name from prose before calling the CLI.
+Carry forward the last feature, selection and style. Select a preview style from the user request in this order:
 
-- **“Which icon for …?”, “show me”, “what about …?”** Browse first. Explain the best fit in one sentence based on the action. If asked to just show icons, skip the explanation. For “all”, deliver every matching page. Describe a curated feature shortlist as suggestions. Distinguish a dedicated match from alternatives. Exclude opposite actions such as Sign In for logout.
+1. Use a style the user names or clearly requests, such as “glass icon”, “outline version”, or “all styles”.
+2. For follow-ups, keep the style from the active selection or task unless the user changes it.
+3. For implementation work, follow the style already used by the target project or neighboring icons.
+4. If style remains unspecified, ask only when it materially changes the result. Otherwise use the catalog’s Glass style for visual browsing and state that choice briefly.
+
+Never assume Glass when the user requested another style or the surrounding task establishes one. Correct obvious typos and extract the feature name from prose before calling the CLI.
+
+- **“Which icon for …?”, “show me”, “what about …?”** Browse first. Explain the best fit in one sentence based on the action. If asked to just show icons, skip the explanation. For “all”, deliver every matching page. Use the requested style. If no style is stated, follow the style-selection rule above. Describe a curated feature shortlist as suggestions. Distinguish a dedicated match from alternatives. Exclude opposite actions such as Sign In for logout.
 - **“Do I have it?” or “which category?”** Use an exact lookup with `=slug`. Report the preview category and available SVG styles separately. Check the installed package too before declaring an asset unavailable. A PNG alone is a reference.
 - **“This one”, “use #3”, “build these”** Resolve numbers against the last grid’s JSON index, including page two and later. Preserve every selection in order. Confirm the exact slug with `=slug` before drawing. For a standalone catalog build, complete all five styles unless the user restricts the build. A previously browsed style alone does not restrict a standalone build. For a project replacement, install only the needed styles and preserve labels, states, sizing and accessibility. Ask only if the target remains ambiguous.
 - **“Make it closer”** Measure the baseline with compare. Refine the geometry and glass layers, then report before and after on the same card. Keep the better visually verified result. Never change the metric to improve a rating.
@@ -36,7 +43,7 @@ Browse prints the temporary PNG and JSON paths. To choose a destination, pass th
 
 **Deliver images accessibly.** Open each PNG and inspect it. Embed the requested preview or comparison in the final reply using a supported image attachment/link. Include the matching project or repository file links. A tool view alone may not appear for the user. Keep generated grids and reports outside the repository. Do not commit grids or local indexes.
 
-Use comma-separated family prefixes in display order. A family includes its base name and hyphenated variants. Prefix a name with = for an exact match. Translate concepts into catalog names using find or the preview filenames. For follow-ups like “show their Glass versions”, keep the previous selection and order. Choose outline, solid, duotone, tonal or glass. If unspecified use the current style or default to Glass. For all styles run once per style with separate filenames.
+Use comma-separated family prefixes in display order. A family includes its base name and hyphenated variants. Prefix a name with = for an exact match. Translate concepts into catalog names using find or the preview filenames. For follow-ups like “show their Glass versions”, keep the previous selection and order. Choose outline, solid, duotone, tonal or glass based on the user request, then active context, then the target project convention. For unspecified style browsing only, use Glass and disclose that assumption. For all styles run once per style with separate filenames.
 
 Use fresh PNG paths. Each page holds up to 36 icons and additional pages use -2.png, -3.png and so on. Open and check every reported page for correct labels and crops before showing it. Identify the style in the response. Browse adds stable numbers and writes a JSON index beside the image, including across pages. To resolve a follow-up, read that JSON and map the requested number to its exact slug. Render the selection into a new numbered grid, then inspect and display it. Never guess what number referred to from a prior image. If the index is gone, regenerate the same browse query or ask which icon they mean.
 
