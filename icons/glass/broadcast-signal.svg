@@ -4,7 +4,8 @@
 <linearGradient id="jigg-broadcast-signal-glass-icon-light" x2="0" y2="1"><stop stop-color="#e3e3e5" stop-opacity=".62"/><stop offset="1" stop-color="#bbbbc0" stop-opacity=".62"/></linearGradient>
 <linearGradient id="jigg-broadcast-signal-glass-icon-rim" x2="0" y2=".62"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs>
-<path fill="url(#jigg-broadcast-signal-glass-icon-dark)" d="M4.81 18.45A10.0 10.0 0 1 1 19.19 18.45a1.0 1.0 0 0 1 -1.44 -1.39A8.0 8.0 0 1 0 6.25 17.06a1.0 1.0 0 0 1 -1.44 1.39Z"/>
+<path fill="url(#jigg-broadcast-signal-glass-icon-light)" d="M4.81 18.45A10.0 10.0 0 1 1 19.19 18.45a1.0 1.0 0 0 1 -1.44 -1.39A8.0 8.0 0 1 0 6.25 17.06a1.0 1.0 0 0 1 -1.44 1.39Z"/>
+<path fill="url(#jigg-broadcast-signal-glass-icon-rim)" fill-rule="evenodd" d="M4.81 18.45A10.0 10.0 0 1 1 19.19 18.45a1.0 1.0 0 0 1 -1.44 -1.39A8.0 8.0 0 1 0 6.25 17.06a1.0 1.0 0 0 1 -1.44 1.39ZM5.17 18.1A9.5 9.5 0 1 1 18.83 18.1a.5 .5 0 0 1-.72-.7A8.5 8.5 0 1 0 5.89 17.4a.5 .5 0 0 1-.72.7Z"/>
 <path fill="url(#jigg-broadcast-signal-glass-icon-dark)" d="M7.66 16.00A6.25 6.25 0 1 1 16.34 16.00a1.0 1.0 0 0 1 -1.39 -1.44A4.25 4.25 0 1 0 9.05 14.56a1.0 1.0 0 0 1 -1.39 1.44Z"/>
 <rect x="11" y="13.5" width="2" height="8.5" rx="1" fill="url(#jigg-broadcast-signal-glass-icon-dark)"/>
 <circle cx="12" cy="11.5" r="3" fill="url(#jigg-broadcast-signal-glass-icon-light)"/>
