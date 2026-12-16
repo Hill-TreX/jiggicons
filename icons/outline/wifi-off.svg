@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-labelledby="jigg-wifi-off-outline-icon-title" fill="currentColor"><title id="jigg-wifi-off-outline-icon-title">WiFi Off — outline</title>
+<defs><clipPath id="jigg-wifi-off-outline-icon-gap"><path d="M2.948 0H24V21.052ZM0 2.7079999999999997V24H21.292Z"/></clipPath></defs>
+<g clip-path="url(#jigg-wifi-off-outline-icon-gap)">
+<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M2.9276 8.8076A13 13 0 0 1 21.3124 8.8076"/>
+<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M5.9328 11.8128A8.75 8.75 0 0 1 18.3072 11.8128"/>
+<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M8.9380 14.8180A4.5 4.5 0 0 1 15.3020 14.8180"/>
+</g>
+<circle cx="12.12" cy="18" r="1.6"/>
+<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M3.37 3.25L20.87 20.75"/>
+</svg>
