@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-labelledby="jigg-panel-right-contract-solid-icon-title" fill="currentColor"><title id="jigg-panel-right-contract-solid-icon-title">Panel Right Contract — solid</title>
+<defs><mask id="jigg-panel-right-contract-solid-icon-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M6.14 12H11.64M9.14 9.5L11.64 12L9.14 14.5" fill="none" stroke="#000" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></mask></defs>
+<g mask="url(#jigg-panel-right-contract-solid-icon-cut)"><path d="M5.87 3.5H13.66A0.75 0.75 0 0 1 14.41 4.25V19.75A0.75 0.75 0 0 1 13.66 20.5H5.87A3.75 3.75 0 0 1 2.12 16.75V7.25A3.75 3.75 0 0 1 5.87 3.5Z"/><path d="M16.04 3.5H18.37A3.75 3.75 0 0 1 22.12 7.25V16.75A3.75 3.75 0 0 1 18.37 20.5H16.04A0.75 0.75 0 0 1 15.29 19.75V4.25A0.75 0.75 0 0 1 16.04 3.5Z"/></g>
+</svg>
