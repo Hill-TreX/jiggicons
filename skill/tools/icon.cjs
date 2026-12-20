@@ -12,20 +12,117 @@ const packages = unique([process.env.JIGGICONS_PACKAGE, ...require.resolve.paths
 const roots = unique([project, root, ...packages])
 const files = (dir, ext) => list(dir).filter(n => n.endsWith(ext)).map(n => path.join(dir,n))
 const name = file => path.parse(file).name
-const normalize = s => s.replace(/([a-z])([A-Z])/g,'$1-$2').toLowerCase().replace(/[^a-z0-9]+/g,'-')
+const normalize = s => s.replace(/([a-z])([A-Z])/g,'$1-$2').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')
+
+let _descCache = null
+function loadDescriptions() {
+  if (_descCache) return _descCache
+  const readFirst = rel => {
+    for (const r of roots) {
+      const file = path.join(r, rel)
+      if (fs.existsSync(file)) {
+        try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
+      }
+    }
+    return {}
+  }
+  _descCache = {
+    animation: readFirst(path.join('animation', 'descriptions.json')),
+    sound: readFirst(path.join('sound', 'descriptions.json')),
+  }
+  return _descCache
+}
+
+function describe(slug) {
+  const { animation, sound } = loadDescriptions()
+  const anim = animation[slug] || {}
+  const snd = sound[slug] || {}
+  return {
+    category: anim.category || snd.category || null,
+    moves: anim.moves || null,
+    sounds: snd.sounds || null,
+    material: snd.material || null,
+    material_phrase: snd.material_phrase || null,
+  }
+}
+
+function formatMeta(slug, indent = '  ') {
+  const d = describe(slug)
+  const lines = []
+  if (d.moves) lines.push(`${indent}How it moves: ${d.moves}`)
+  if (d.sounds) lines.push(`${indent}How it sounds: ${d.sounds}${d.material ? ` [${d.material}]` : ''}`)
+  return lines
+}
+
 function search(style) {
   if (!styles.includes(style)) throw Error('Choose ' + styles.join(', '))
   const key = normalize(query)
-  const matches = items => unique(items).filter(f => key.split('-').every(w => normalize(name(f)).includes(w)))
+  const words = key.split('-').filter(Boolean)
+  const matches = items => unique(items).filter(f => words.every(w => normalize(name(f)).includes(w)))
     .sort((a,b) => Number(normalize(name(b))===key)-Number(normalize(name(a))===key) || name(a).length-name(b).length)
+  const assets = inventory()
   const svg = matches(roots.flatMap(r => files(path.join(r,'icons',style),'.svg')))
-  if (svg.length) console.log('SVG candidates\n'+svg.slice(0,20).join('\n'))
-  if (svg.some(f => normalize(name(f))===key)) return
-  const js = matches(packages.flatMap(r => files(path.join(r,'icons'),'.js')))
-  if (js.length) console.log('Package components\n'+js.slice(0,20).join('\n'))
-  const previews = matches(previewFiles())
-  if (previews.length) console.log('Preview candidates\n'+previews.slice(0,20).join('\n'))
-  else console.log('No preview found. Try a related term.')
+  const printed = new Set()
+  if (svg.length) {
+    console.log('SVG candidates')
+    for (const f of svg.slice(0,20)) {
+      const slug = normalize(name(f))
+      const have = Object.keys(assets.get(slug) || {})
+      console.log(`${f} [${have.join(',')}]`)
+      if (!printed.has(slug)) {
+        printed.add(slug)
+        for (const line of formatMeta(slug)) console.log(line)
+      }
+    }
+  } else {
+    console.log(`No ${style} SVG found for "${query}" — preview only (show preview and ask user whether to build all 5 styles).`)
+  }
+  const exactSvg = svg.some(f => normalize(name(f))===key)
+  if (!exactSvg) {
+    const js = matches(packages.flatMap(r => files(path.join(r,'icons'),'.js')))
+    if (js.length) console.log('Package components\n'+js.slice(0,20).join('\n'))
+    const previews = matches(previewFiles())
+    if (previews.length) {
+      console.log('Preview candidates')
+      for (const f of previews.slice(0,20)) {
+        const slug = normalize(name(f))
+        const have = Object.keys(assets.get(slug) || {})
+        const status = have.length ? `SVGs: ${have.join(',')}` : 'no SVG yet — preview only'
+        console.log(`${f} (${status})`)
+        if (!printed.has(slug)) {
+          printed.add(slug)
+          for (const line of formatMeta(slug)) console.log(line)
+        }
+      }
+    } else if (!svg.length) {
+      console.log('No preview found. Try a related term.')
+    }
+  }
+}
+
+function info() {
+  const assets = inventory()
+  const cards = new Map()
+  for (const file of previewFiles()) {
+    const key = normalize(name(file))
+    if (!cards.has(key)) cards.set(key, file)
+  }
+  for (const raw of query.split(',')) {
+    const slug = normalize(raw.replace(/^=/,''))
+    if (!slug) continue
+    const svg = assets.get(slug) || {}
+    const have = Object.keys(svg)
+    const missing = styles.filter(s => !svg[s])
+    const card = cards.get(slug) || null
+    const d = describe(slug)
+    const category = card ? path.basename(path.dirname(card)) : (d.category || 'unknown')
+    console.log(`Icon: ${slug} (${category})`)
+    console.log(`  Preview: ${card || 'none'}`)
+    console.log(`  SVGs: ${have.length ? have.join(', ') : 'none — preview only (ask user to build all 5 styles)'}`)
+    if (missing.length && have.length) console.log(`  Missing styles: ${missing.join(', ')}`)
+    console.log(`  How it moves: ${d.moves || 'unavailable'}`)
+    console.log(`  How it sounds: ${d.sounds || 'unavailable'}${d.material ? ` [${d.material}]` : ''}`)
+  }
 }
 
 function previewFiles() {
@@ -62,10 +159,10 @@ function browse(style='glass', output) {
   const selected = new Set()
   for (const term of query.split(',')) {
     const exact = term.trim().startsWith('=')
-    const key = normalize(term.trim().replace(/^=/,'')).replace(/^-+|-+$/g,'')
+    const key = normalize(term.trim().replace(/^=/,''))
     if (!key) continue
     const related = !exact && Object.hasOwn(concepts,key) ? concepts[key].split(' ') : []
-    const patterns = exact ? ['='+key] : related.length ? related.map(term=>term.startsWith('=')?term:'='+term) : [key]
+    const patterns = exact ? ['='+key] : related.length ? related.map(t=>t.startsWith('=')?t:'='+t) : [key]
     const hits = new Set()
     for (const pattern of patterns) {
       const base = pattern.replace(/^=/,'')
@@ -76,6 +173,10 @@ function browse(style='glass', output) {
       const words = key.split('-')
       for (const k of keys) if (words.every(w=>k.split('-').includes(w))) hits.add(k)
     }
+    if (!hits.size && !exact) {
+      const words = key.split('-')
+      for (const k of keys) if (words.every(w=>k.includes(w))) hits.add(k)
+    }
     if (!hits.size) console.warn('No catalog match for '+term)
     for (const k of hits) selected.add(k)
   }
@@ -83,12 +184,29 @@ function browse(style='glass', output) {
   const previews = []
   const results = [...selected].map(key=>{
     const svg = assets.get(key) || {}
-    const card = cards.get(key)
+    const have = Object.keys(svg)
+    const missing = styles.filter(s=>!svg[s])
+    const card = cards.get(key) || null
+    const d = describe(key)
+    const category = card ? path.basename(path.dirname(card)) : (d.category || 'no card')
     if (card) previews.push(key)
     const number = card ? previews.length : null
-    console.log(number || '-', key, card ? path.basename(path.dirname(card)) : 'no card',
-      Object.keys(svg).join(',') || 'preview only')
-    return {number,key,card,svg,missing:styles.filter(s=>!svg[s])}
+    const svgStatus = have.length ? have.join(',') : 'preview only (no SVG yet)'
+    console.log(number || '-', key, category, '|', svgStatus)
+    for (const line of formatMeta(key, '    ')) console.log(line)
+    return {
+      number,
+      key,
+      category,
+      card,
+      svg,
+      hasSvg: have.length > 0,
+      missing,
+      moves: d.moves,
+      sounds: d.sounds,
+      material: d.material,
+      material_phrase: d.material_phrase,
+    }
   })
   if (!output) {
     const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'jiggicons-'))
@@ -98,7 +216,8 @@ function browse(style='glass', output) {
   const pages = previews.length ? grid(style,output,previews,cards) : []
   const manifest = output.slice(0,-4)+'.json'
   fs.writeFileSync(manifest,JSON.stringify({query,style,pages,results},null,2),{flag:'wx'})
-  console.log(results.length+' matches, '+previews.length+' previews. Local index: '+manifest)
+  const noSvgCount = results.filter(r => !r.hasSvg).length
+  console.log(`${results.length} matches (${noSvgCount} preview-only without SVG), ${previews.length} previews. Local index: ${manifest}`)
 }
 
 function grid(style, output, selection, catalog) {
@@ -215,14 +334,15 @@ function compare(reference, output, paths, labeled=false) {
 }
 try {
   if (!query || action==='--help') {
-    console.log('browse "terms" [style] [output.png] | find "term" [style] | grid "terms" style output.png | verify slug [all|style] [output.png] [icons-dir] | compare card.png output.png <style/name.svg>...')
+    console.log('browse "terms" [style] [output.png] | find "term" [style] | info "slug[,slug]" | grid "terms" style output.png | verify slug [all|style] [output.png] [icons-dir] | compare card.png output.png <style/name.svg>...')
     if (action && action!=='--help') process.exitCode=1
   } else if (action==='browse') browse(...args)
   else if (action==='find') search(args[0] || 'glass')
+  else if (action==='info') info()
   else if (action==='verify') verify(...args)
   else if (action==='compare') compare(query,args[0],args.slice(1))
   else if (action==='grid') grid(args[0],args[1])
-  else throw Error('Use browse, find, grid, verify or compare')
+  else throw Error('Use browse, find, info, grid, verify or compare')
 } catch (error) {
   console.error(error.message)
   process.exitCode=1
