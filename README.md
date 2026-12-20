@@ -49,3 +49,18 @@ Rerun to skip valid files and retry missing or damaged previews. Failed download
 produce a nonzero exit status. To save one category in a different folder, run
 
     python3 scripts/download_previews.py --category arrows-and-navigation --output ./cards
+
+## Motion and spatial sound
+
+- **`animation/descriptions.json`** and **`sound/descriptions.json`** store the `How it moves` and `How it sounds` descriptions (mapped to the 20 procedural foley materials) for all 6,059 catalog icons. Refresh them with `python3 scripts/download_descriptions.py`.
+- **`runtime/`** contains the MIT-licensed spring-motion and procedural spatial Web Audio engine (`runtime/LICENSE`).
+- **`skill/tools/motion.mjs`** inspects the 80 free icons from the locally installed `jiggicons` dependency (`npm ci --prefix skill/tools`) as live references and validates/compiles new motion + sound specs:
+
+```sh
+node skill/tools/icon.cjs info bell
+node skill/tools/motion.mjs list-refs brass
+node skill/tools/motion.mjs ref bell
+node skill/tools/motion.mjs validate path/to/spec.json my-icon
+```
+
+See [skill/references/motion-and-sound.md](skill/references/motion-and-sound.md) for the full authoring guide.

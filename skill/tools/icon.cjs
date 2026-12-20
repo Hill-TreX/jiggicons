@@ -46,11 +46,23 @@ function describe(slug) {
   }
 }
 
+let _refCache = null
+function refSlugs() {
+  if (_refCache) return _refCache
+  _refCache = new Set(
+    packages.flatMap(r => files(path.join(r, 'icons'), '.js'))
+      .map(f => normalize(name(f)))
+      .filter(s => s && s !== 'index')
+  )
+  return _refCache
+}
+
 function formatMeta(slug, indent = '  ') {
   const d = describe(slug)
   const lines = []
   if (d.moves) lines.push(`${indent}How it moves: ${d.moves}`)
   if (d.sounds) lines.push(`${indent}How it sounds: ${d.sounds}${d.material ? ` [${d.material}]` : ''}`)
+  if (refSlugs().has(slug)) lines.push(`${indent}Live motion/sound ref: yes (run: node skill/tools/motion.mjs ref ${slug})`)
   return lines
 }
 
@@ -122,6 +134,7 @@ function info() {
     if (missing.length && have.length) console.log(`  Missing styles: ${missing.join(', ')}`)
     console.log(`  How it moves: ${d.moves || 'unavailable'}`)
     console.log(`  How it sounds: ${d.sounds || 'unavailable'}${d.material ? ` [${d.material}]` : ''}`)
+    if (refSlugs().has(slug)) console.log(`  Live motion/sound ref: yes (run: node skill/tools/motion.mjs ref ${slug})`)
   }
 }
 
@@ -201,6 +214,7 @@ function browse(style='glass', output) {
       card,
       svg,
       hasSvg: have.length > 0,
+      hasRef: refSlugs().has(key),
       missing,
       moves: d.moves,
       sounds: d.sounds,

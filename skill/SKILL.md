@@ -1,6 +1,6 @@
 ---
 name: jiggicons-svg-builder
-description: Recommend dashboard icons by purpose, browse numbered previews, and resolve follow-up selections. Search, add, replace or rebuild Jiggicons in a project. Reuse available SVGs first, then inspect preview cards and reconstruct missing variants with the decoded styles. Verify each generated SVG visually and numerically.
+description: Recommend dashboard icons by purpose, browse numbered previews with motion and sound descriptions, and resolve follow-up selections. Search, add, replace, rebuild, animate, and add procedural spatial sound to Jiggicons in a project. Reuse available SVGs first, inspect preview cards and the 80 free live motion/sound references, verify SVGs visually and numerically, and validate motion/sound specs with the MIT runtime.
 ---
 
 # Jiggicons SVG builder
@@ -92,7 +92,7 @@ Use fresh PNG paths. Each page holds up to 36 icons and additional pages use -2.
 - Colour is always `currentColor` (never hard-coded) except the glass gradients.
 - Use `fill-rule="evenodd"` for every filled shape that has holes/cutouts.
 - Round everything: rounded joins/caps/corners, matching the picture's radii.
-- Static SVG only (the originals animate; do not add motion).
+- Keep catalog files in `icons/<style>/<name>.svg` as static SVGs (verified against preview cards). When animating an icon for a project, rig `<g data-rig-layer>` layers and attach a validated `motion` + `sound` spec per Section 5.
 - Same geometry in every style: design the shape once, then derive each style.
 - Minimal precision (≤2 decimals). No `<style>`, no external refs, no transforms
   unless unavoidable.
@@ -178,7 +178,33 @@ Layered frosted glass. Built from three things, reusing the *same* shapes:
 - [ ] Every style scoring below 98% received another visual inspection and a documented refinement pass
 - [ ] Rendered and visually matched against the reference with a score of at least 96% per generated style
 
-## 5. Licensing
+## 5. Motion & spatial sound workflow
+
+When the user asks to animate an icon, add sound, or wire an interactive icon into a project:
+
+1. **Read the authoring reference:** Open [motion-and-sound.md](references/motion-and-sound.md) for the exact `motion-spec` schema, 6 channels (`x`, `y`, `r`, `sq`, `s`, `o`), spring presets, 20 foley materials, and SVG `data-rig-layer` rigging rules.
+2. **Look up the icon’s motion and sound descriptions:**
+   ```sh
+   node "$KIT/tools/icon.cjs" info <slug>
+   ```
+   This reads `animation/descriptions.json` (`How it moves`) and `sound/descriptions.json` (`How it sounds` + canonical `material`).
+3. **Inspect the 80 free icons as live references** (installed locally in `skill/tools/node_modules/jiggicons` via `npm ci --prefix "$KIT/tools"`):
+   ```sh
+   # Filter all 80 free icons by material, slug, or motion keyword
+   node "$KIT/tools/motion.mjs" list-refs <material-or-keyword>
+   # Inspect exact compiled layers, pivots, springs, and sound strikes
+   node "$KIT/tools/motion.mjs" ref bell
+   ```
+   If the requested icon is one of the 80 free icons, study its live reference directly. Otherwise, inspect 1–3 similar free icons (same material or similar mechanical motion) to calibrate timing, anticipation, spring frequency/damping, and strike placement.
+4. **Author & validate the spec:** Write a declarative JSON spec (`idea`, `ms`, `sound`, `body`, optional `parts`/`solid`/`dir`) and validate it against the real physics & audio engine in `runtime/`:
+   ```sh
+   node "$KIT/tools/motion.mjs" validate <spec.json> <slug>
+   node "$KIT/tools/motion.mjs" compile <spec.json> <compiled.json>
+   ```
+   Ensure `Settle residue` is low (`<= 0.15`, ideally `< 0.05`) and stereo audio renders cleanly.
+5. **Rig and wire into the target project:** Wrap each moving SVG part in `<g data-rig-layer="N" style="transform-box:view-box;transform-origin:X% Y%">` matching the spec origins, and play motion + spatial sound using the MIT-licensed runtime in `runtime/` (`index.js`, `audio.js`, `engine/*`).
+
+## 6. Licensing
 
 Only the 80 free Jiggicons (plus the bonus set) are in this repo. Rebuilding an
 icon from a user-supplied image is fine for the user's own artwork or icons they
